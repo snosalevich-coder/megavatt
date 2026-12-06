@@ -2,6 +2,12 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
+import useCart from '../context/useCart'
+
+jest.mock('../context/useCart', () => ({
+  __esModule: true,
+  default: jest.fn()
+}))
 
 const testProduct = {
   id: 1,
@@ -13,15 +19,13 @@ const testProduct = {
 
 const mockAddToCart = jest.fn()
 
-jest.mock('../context/CartContext', () => ({
-  useCart: () => ({
-    addToCart: mockAddToCart
-  })
-}))
-
 describe('ProductCard', () => {
   beforeEach(() => {
     mockAddToCart.mockClear()
+
+    useCart.mockReturnValue({
+      addToCart: mockAddToCart
+    })
   })
 
   test('отображает информацию о товаре', () => {

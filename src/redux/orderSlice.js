@@ -6,7 +6,9 @@ export const createOrder = createAsyncThunk(
   'order/createOrder',
   async (orderData, { rejectWithValue }) => {
     try {
-      const response = await fetch('http://localhost:5000/api/orders', {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
+      const response = await fetch(`${apiUrl}/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -21,7 +23,7 @@ export const createOrder = createAsyncThunk(
       }
 
       return data
-    } catch  {
+    } catch {
       return rejectWithValue('Не удалось связаться с сервером')
     }
   }

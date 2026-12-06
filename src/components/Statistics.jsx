@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 function Statistics() {
   const [stats, setStats] = useState({
@@ -8,37 +9,42 @@ function Statistics() {
   })
 
   const [isLoading, setIsLoading] = useState(true)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
-    fetch(`${apiUrl}/analytics/stats`)
-      .then((response) => {
+    async function loadStatistics() {
+      try {
+        const response = await fetch(`${apiUrl}/analytics/stats`)
+
         if (!response.ok) {
           throw new Error('Не удалось получить статистику')
         }
 
-        return response.json()
-      })
-      .then((data) => {
+        const data = await response.json()
+
         setStats(data)
-      })
-      .catch((error) => {
+      } catch (error) {
         console.error('Ошибка загрузки статистики:', error)
-      })
-      .finally(() => {
+      } finally {
         setIsLoading(false)
-      })
-  }, [])
+      }
+    }
+
+    loadStatistics()
+  }, [pathname])
 
   return (
     <div className="statistics">
       <p>
-        Просмотров страниц: <strong>{isLoading ? '...' : stats.pageViews}</strong>
+        Просмотров страниц:{' '}
+        <strong>{isLoading ? '...' : stats.pageViews}</strong>
       </p>
 
       <p>
-        Уникальных посетителей: <strong>{isLoading ? '...' : stats.uniqueVisitors}</strong>
+        Уникальных посетителей:{' '}
+        <strong>{isLoading ? '...' : stats.uniqueVisitors}</strong>
       </p>
     </div>
   )

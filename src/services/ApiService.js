@@ -18,7 +18,9 @@ export class ApiService {
 // Наследование от ApiService
 export class ProductService extends ApiService {
   constructor() {
-    super('http://localhost:5000/api')
+   super(
+  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+)
   }
 
   async getProducts() {

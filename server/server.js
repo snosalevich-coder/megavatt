@@ -5,7 +5,7 @@ const fs = require('fs')
 const path = require('path')
 
 const app = express()
-const PORT = 5000
+const PORT = process.env.PORT || 5000
 
 app.use(cors())
 app.use(express.json())
@@ -29,6 +29,8 @@ app.get('/api/products', (req, res) => {
 
   fs.readFile(filePath, 'utf8', (error, data) => {
     if (error) {
+      console.error('Ошибка загрузки товаров:', error)
+
       return res.status(500).json({
         message: 'Не удалось загрузить товары'
       })
@@ -36,7 +38,7 @@ app.get('/api/products', (req, res) => {
 
     try {
       res.json(JSON.parse(data))
-    } catch  {
+    } catch {
       res.status(500).json({
         message: 'Ошибка чтения данных о товарах'
       })
@@ -46,7 +48,8 @@ app.get('/api/products', (req, res) => {
 
 // Сохранение нового заказа
 app.post('/api/orders', async (req, res) => {
-  const filePath = path.join(__dirname, 'data/orders.json')
+  const dataFolder = path.join(__dirname, 'data')
+  const filePath = path.join(dataFolder, 'orders.json')
 
   try {
     const orderData = req.body
@@ -57,8 +60,19 @@ app.post('/api/orders', async (req, res) => {
       })
     }
 
-    const fileData = await fs.promises.readFile(filePath, 'utf8')
-    const orders = JSON.parse(fileData)
+    // Создаём папку для заказов, если её нет
+    await fs.promises.mkdir(dataFolder, { recursive: true })
+
+    let orders = []
+
+    try {
+      const fileData = await fs.promises.readFile(filePath, 'utf8')
+      orders = JSON.parse(fileData)
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        throw error
+      }
+    }
 
     const newOrder = {
       ...orderData,
@@ -85,5 +99,5 @@ app.post('/api/orders', async (req, res) => {
 })
 
 app.listen(PORT, () => {
-  console.log(`Сервер запущен: http://localhost:${PORT}`)
+  console.log(`Сервер запущен на порту ${PORT}`)
 })

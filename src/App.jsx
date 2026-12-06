@@ -4,6 +4,7 @@ import { CartProvider } from './context/CartContext'
 
 import Header from './components/Header'
 import Footer from './components/Footer'
+import VisitTracker from './components/VisitTracker'
 
 import Home from './pages/Home'
 import Catalog from './pages/Catalog'
@@ -33,7 +34,7 @@ function App() {
   return (
     <CartProvider>
       <ScrollToTop />
-
+      <VisitTracker />
       <div className="app">
         <Header />
 

@@ -4,6 +4,8 @@ const cors = require('cors')
 const fs = require('fs')
 const path = require('path')
 
+const { pool, initDatabase } = require('./db')
+
 const app = express()
 const PORT = process.env.PORT || 5000
 
@@ -60,7 +62,6 @@ app.post('/api/orders', async (req, res) => {
       })
     }
 
-    // Создаём папку для заказов, если её нет
     await fs.promises.mkdir(dataFolder, { recursive: true })
 
     let orders = []
@@ -98,6 +99,91 @@ app.post('/api/orders', async (req, res) => {
   }
 })
 
-app.listen(PORT, () => {
-  console.log(`Сервер запущен на порту ${PORT}`)
+// Учёт посещения страницы
+app.post('/api/analytics/visit', async (req, res) => {
+  if (!process.env.DATABASE_URL) {
+    return res.status(503).json({
+      message: 'База данных статистики недоступна'
+    })
+  }
+
+  try {
+    const { visitorId, pagePath } = req.body
+
+    if (
+      typeof visitorId !== 'string' ||
+      visitorId.length === 0 ||
+      visitorId.length > 100 ||
+      typeof pagePath !== 'string' ||
+      pagePath.length === 0 ||
+      pagePath.length > 255
+    ) {
+      return res.status(400).json({
+        message: 'Некорректные данные посещения'
+      })
+    }
+
+    await pool.query(
+      `INSERT INTO page_visits (visitor_id, page_path)
+       VALUES ($1, $2)`,
+      [visitorId, pagePath]
+    )
+
+    res.status(201).json({
+      message: 'Посещение записано'
+    })
+  } catch (error) {
+    console.error('Ошибка записи посещения:', error)
+
+    res.status(500).json({
+      message: 'Не удалось записать посещение'
+    })
+  }
+})
+
+// Получение статистики посещений
+app.get('/api/analytics/stats', async (req, res) => {
+  if (!process.env.DATABASE_URL) {
+    return res.status(503).json({
+      message: 'База данных статистики недоступна'
+    })
+  }
+
+  try {
+    const result = await pool.query(`
+      SELECT
+        COUNT(*) AS page_views,
+        COUNT(DISTINCT visitor_id) AS unique_visitors
+      FROM page_visits
+    `)
+
+    res.json({
+      pageViews: Number(result.rows[0].page_views),
+      uniqueVisitors: Number(result.rows[0].unique_visitors)
+    })
+  } catch (error) {
+    console.error('Ошибка получения статистики:', error)
+
+    res.status(500).json({
+      message: 'Не удалось получить статистику'
+    })
+  }
+})
+
+// Запуск сервера
+async function startServer() {
+  if (process.env.DATABASE_URL) {
+    await initDatabase()
+  } else {
+    console.log('DATABASE_URL не задана — статистика отключена')
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Сервер запущен на порту ${PORT}`)
+  })
+}
+
+startServer().catch((error) => {
+  console.error('Ошибка запуска сервера:', error)
+  process.exit(1)
 })

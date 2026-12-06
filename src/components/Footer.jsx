@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom'
+import Statistics from './Statistics'
 
 function Footer() {
   return (
@@ -29,13 +30,18 @@ function Footer() {
           <p>Email: info@megavatt.by</p>
           <p>Время работы: 9:00 - 18:00</p>
         </div>
+
+        <div>
+          <h3>Статистика сайта</h3>
+          <Statistics />
+        </div>
       </div>
 
       <div className="footer-author">
         <h3>Информация об авторе проекта</h3>
         <p>ФИО: Носалевич Сергей Дмитриевич</p>
         <p>Факультет: Информационных технологий</p>
-        <p>Специальность: 1-40 05 01 Информационные системы и технологии</p>
+        <p>Специальность: Информационные системы и технологии</p>
         <p>Курс: 2</p>
         <p>Год: 2026</p>
       </div>
